@@ -4,8 +4,8 @@ import Page from "../components/Page.jsx";
 import Reveal from "../components/Reveal.jsx";
 import Btn from "../components/Btn.jsx";
 import AgacGorunum from "../components/AgacGorunum.jsx";
-import { OyuncuDetay, OyuncuKart, TurnuvaGeri, oyuncuDurumlari } from "../components/TurnuvaOyuncular.jsx";
-import { useTurnuvaSayfasi, turnuvaYolu } from "../turnuvaSayfa.js";
+import { Avatar, OyuncuDetay, OyuncuKart, TurnuvaGeri, oyuncuDurumlari } from "../components/TurnuvaOyuncular.jsx";
+import { useTurnuvaSayfasi, turnuvaYolu, yayinAdresi } from "../turnuvaSayfa.js";
 import { guncelTur, TUR_SIRASI, TORBA_SAYISI, TORBA_BOYU } from "../turnuvaAgaci.js";
 import { DISCORD_URL, SPONSOR_EPOSTA } from "../config.js";
 import { useLang } from "../i18n.jsx";
@@ -15,6 +15,11 @@ import { useLang } from "../i18n.jsx";
 // Üstte güncel eşleşmeler ve turnuva ağacı (avatarlı), altta tüm
 // oyuncuların kartları. Oyuncuya tıklanınca detay penceresi açılır
 // (GeoGuessr profili + turnuva yolu). Ağaç yayında değilse "yok" mesajı.
+//
+// Turnuva bittiğinde (finalin kazananı belli olduğunda) sayfa anı
+// sayfasına dönüşür: hero'da şampiyon kartı, "Canlı İzle" yerine yayın
+// tekrarı (ağaçtaki yayin_url ya da arşiv satırındaki link) ve
+// sponsorluk çağrısı kalkar.
 // ============================================================
 
 export default function Turnuva() {
@@ -54,41 +59,70 @@ export default function Turnuva() {
   const tur = guncelTur(turlar);
   const kuraCekildi = (agac.bolgeler || []).length > 0;
   const sampiyon = turlar.f[0].kazanan;
+  const bitti = Boolean(sampiyon);
+  const tekrar = bitti ? yayinAdresi(agac, t.etkinlikler.gecmis) : null;
   const secili = seciliAd ? oyuncuMap[seciliAd] || { ad: seciliAd, profil: null, profilUrl: null } : null;
 
   return (
-    <Page title={turnuva.ad} description={turnuva.aciklama || s.desc}>
+    <Page title={turnuva.ad} description={bitti ? s.aniLead : turnuva.aciklama || s.desc}>
       {/* ---- Başlık ---- */}
       <section className="page-hero turnuva-hero">
         <div className="container">
-          <Reveal><p className="eyebrow">{s.eyebrow}</p></Reveal>
+          <Reveal><TurnuvaGeri to="/etkinlikler">{s.geri}</TurnuvaGeri></Reveal>
+          <Reveal delay={0.04}><p className="eyebrow" style={{ marginTop: 14 }}>{s.eyebrow}</p></Reveal>
           <Reveal delay={0.06}><h1>{turnuva.ad}</h1></Reveal>
           <Reveal delay={0.1}>
             <p className="t-kart-meta turnuva-hero-meta">
+              {bitti && <span className="tag turnuva-acik">★ {s.tamamlandiTag}</span>}
               {turnuva.katilim === "davetli" && <span className="tag t-davetli">{t.etkinlikler.tDavetli}</span>}
-              {turnuva.tarih && <span className="tag">{turnuva.tarih} · {s.saat}</span>}
+              {turnuva.tarih && <span className="tag">{bitti ? turnuva.tarih : `${turnuva.tarih} · ${s.saat}`}</span>}
               <span className="t-day">{TORBA_SAYISI * TORBA_BOYU} {s.secilmisOyuncu}</span>
             </p>
           </Reveal>
-          {turnuva.aciklama && (
+          {/* Bitince DB'deki (kura tarihi vb.) açıklama yerine anı metni */}
+          {(bitti || turnuva.aciklama) && (
             <Reveal delay={0.14}>
-              <p className="lead">{turnuva.aciklama}</p>
+              <p className="lead">{bitti ? s.aniLead : turnuva.aciklama}</p>
+            </Reveal>
+          )}
+          {bitti && (
+            <Reveal delay={0.16}>
+              <button
+                type="button"
+                className="sampiyon-kart"
+                onClick={() => ac(sampiyon)}
+                aria-label={`${s.sampiyon}: ${sampiyon}`}
+              >
+                <Avatar src={avatarlar[sampiyon]} ad={sampiyon} sinif="oyuncu-avatar--buyuk" />
+                <span>
+                  <span className="eyebrow">{s.sampiyon}</span>
+                  <span className="sampiyon-kart-ad">{sampiyon}</span>
+                  <span className="sampiyon-kart-not">{s.agacNot}</span>
+                </span>
+              </button>
             </Reveal>
           )}
           <Reveal delay={0.18}>
             <div className="turnuva-hero-btnler">
-              <Btn to={turnuvaYolu(agac, true)} kind="red" arrow="→">
-                <span className="turnuva-bar-nokta" aria-hidden="true" /> {s.canliBtn}
-              </Btn>
+              {bitti ? (
+                tekrar && <Btn href={tekrar} kind="red" arrow="↗">{s.tekrarBtn}</Btn>
+              ) : (
+                <Btn to={turnuvaYolu(agac, true)} kind="red" arrow="→">
+                  <span className="turnuva-bar-nokta" aria-hidden="true" /> {s.canliBtn}
+                </Btn>
+              )}
+              <Btn href="#agac" kind="ghost" arrow="↓">{s.agacBtn}</Btn>
               <Btn href="#oyuncular" kind="ghost" arrow="↓">{s.oyuncularBtn}</Btn>
               <Btn href={DISCORD_URL} kind="ghost" arrow="↗">Discord</Btn>
-              <Btn
-                href={`mailto:${SPONSOR_EPOSTA}?subject=${encodeURIComponent(turnuva.ad + " · " + t.home.bar.sponsor)}`}
-                kind="ghost"
-                arrow="↗"
-              >
-                {t.home.bar.sponsor}
-              </Btn>
+              {!bitti && (
+                <Btn
+                  href={`mailto:${SPONSOR_EPOSTA}?subject=${encodeURIComponent(turnuva.ad + " · " + t.home.bar.sponsor)}`}
+                  kind="ghost"
+                  arrow="↗"
+                >
+                  {t.home.bar.sponsor}
+                </Btn>
+              )}
             </div>
           </Reveal>
         </div>

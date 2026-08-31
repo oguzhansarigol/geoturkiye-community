@@ -4,6 +4,7 @@ import Btn from "./Btn.jsx";
 import { supabase } from "../supabase.js";
 import { DISCORD_URL, TURNUVA_YAYIN_URL } from "../config.js";
 import { turnuvaYolu } from "../turnuvaSayfa.js";
+import { sampiyonBul } from "../turnuvaAgaci.js";
 import { useLang } from "../i18n.jsx";
 
 // Tek bir turnuva kartı + açılır başvuru formu
@@ -152,19 +153,24 @@ export default function TurnuvaBasvuru({ onDurum }) {
     }
     let iptal = false;
     (async () => {
-      const { data, error } = await supabase
-        .from("turnuvalar")
-        .select("id, ad, aciklama, format, tarih, max_katilimci, durum, katilim")
-        .eq("durum", "acik")
-        .order("created_at", { ascending: false });
+      // Açık turnuvalar + yayındaki ağaçlar (turnuva sayfası / canlı izleme
+      // butonları için; RLS gereği zaten sadece yayındakiler döner)
+      const [{ data, error }, { data: agacListesi }] = await Promise.all([
+        supabase
+          .from("turnuvalar")
+          .select("id, ad, aciklama, format, tarih, max_katilimci, durum, katilim")
+          .eq("durum", "acik")
+          .order("created_at", { ascending: false }),
+        supabase.from("turnuva_agaclari").select("turnuva_id, slug, bolgeler, sonuclar"),
+      ]);
       if (iptal) return;
-      const liste = error ? [] : data;
+      const agacMap = Object.fromEntries((agacListesi || []).map((a) => [a.turnuva_id, a]));
+      // Şampiyonu belli olan (bitmiş) turnuvalar artık "güncel" değildir;
+      // arşiv tablosundan (metinler.jsx → gecmis) anı sayfalarına bağlanırlar.
+      const liste = error ? [] : data.filter((tr) => !agacMap[tr.id] || !sampiyonBul(agacMap[tr.id]));
+      setAgaclar(agacMap);
       setTurnuvalar(liste);
       onDurum?.(liste.length ? "var" : "yok");
-      // Yayında ağacı olan turnuvalar (turnuva sayfası / canlı izleme butonları için;
-      // RLS gereği zaten sadece yayındakiler döner)
-      const { data: agacListesi } = await supabase.from("turnuva_agaclari").select("turnuva_id, slug");
-      if (!iptal) setAgaclar(Object.fromEntries((agacListesi || []).map((a) => [a.turnuva_id, a])));
       // Başvuru sayıları (sadece sayı döner, içerik dönmez; davetlilerde gerekmez)
       const ciftler = await Promise.all(
         liste.filter((tr) => tr.katilim !== "davetli").map(async (tr) => {

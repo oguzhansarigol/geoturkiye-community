@@ -97,3 +97,9 @@ export function oyuncuYolu(turlar, ad) {
   }
   return yol;
 }
+
+// Ağacın şampiyonu: finalin kazananı. Turnuva bitmediyse null — bu
+// değer sitede "turnuva tamamlandı" ölçütü olarak da kullanılır.
+export function sampiyonBul(agac) {
+  return maclariHesapla(agac?.bolgeler, agac?.sonuclar).f[0].kazanan;
+}

@@ -40,9 +40,9 @@ export const METIN = {
     },
     varsayilanAciklama: "GeoGuessr Türkiye; ilk kurulan ve en büyük Türk GeoGuessr topluluğudur. Turnuvaları, kulüpleri ve Türkçe rehberleriyle Türkiye'nin GeoGuessr oyuncularını aynı haritada buluşturan bağımsız topluluk. Katılım açık ve ücretsiz.",
     home: {
-      // Sayfanın en üstündeki turnuva duyuru barı
+      // Sayfanın en üstündeki turnuva duyuru barı — yalnızca devam eden
+      // yayındaki turnuva varken görünür; başlık Supabase'deki turnuva adıdır
       bar: {
-        baslik: "2026 Büyük GeoGuessr Turnuvası",
         izle: "Canlı İzle",
         agac: "Turnuva Ağacı",
         sponsor: "Sponsorluk Başvurusu",
@@ -193,6 +193,10 @@ export const METIN = {
       arsivH2: "Geçmiş turnuvalar",
       tabloBasliklar: ["#", "Turnuva", "Tarih", "Format", "Yayın"],
       izle: "İzle",
+      arsivSampiyon: "Şampiyon",
+      arsivSayfa: "Ağaç ve şampiyon",
+      // turnuva: Supabase'deki ağacın slug'ı — verilirse satır turnuvanın anı
+      // sayfasına (/turnuva/slug: ağaç, şampiyon, yayın tekrarı) bağlanır.
       gecmis: [
         { no: "01", ad: "GeoGuessr Türkiye Topluluk Turnuvası", tarih: "5 Ağu 2023", tur: "Çevrim içi" },
         { no: "02", ad: "GeoGuessr Türkiye Topluluk Turnuvası", tarih: "2 Eyl 2023", tur: "Çevrim içi", yayin: "https://youtu.be/WpoKnEblq5I?si=3cjngaPkGxpuhA3R" },
@@ -200,6 +204,7 @@ export const METIN = {
         { no: "04", ad: "GeoGuessr Türkiye Topluluk Turnuvası", tarih: "21 Tem 2024", tur: "Çevrim içi", yayin: "https://www.youtube.com/live/LRNQJddJjBM?si=jgK3kq2J8Ea2Uopd" },
         { no: "05", ad: "GeoGuessr Türkiye En İyiler Turnuvası", tarih: "13 Tem 2025", tur: "Çevrim içi", yayin: "https://www.youtube.com/live/lYD8AA9u0qU?si=T1xmCa8mzRP1j59F" },
         { no: "06", ad: "Başakşehir Living Lab x GeoGuessr Turnuvası", tarih: "14 Eyl 2025", tur: "Yüz yüze", yayin: "https://www.youtube.com/live/X2SgpjzHoSw?si=eqzui81kvXC1jtgf" },
+        { no: "07", ad: "GeoGuessr Türkiye Topluluk Turnuvası", tarih: "29 Ağu 2026", tur: "Çevrim içi", yayin: "https://www.youtube.com/live/mILQjhsdDDM?si=B5rWN-nolzv1fOpI", turnuva: "agustos-2026", sampiyon: "Lysosome" },
       ],
       ctaEyebrow: "Hazır mısın?",
       ctaH2: "Bir sonraki turnuvayı kaçırma.",
@@ -214,6 +219,12 @@ export const METIN = {
       yok: "Bu turnuva bulunamadı ya da henüz yayında değil.",
       geri: "Etkinliklere dön",
       canliBtn: "Canlı İzle",
+      tekrarBtn: "Tekrarı İzle",
+      tamamlandiTag: "Tamamlandı",
+      aniLead: "Turnuva tamamlandı. Ağaç, şampiyon ve yayın tekrarı bu sayfada anı olarak kalıyor.",
+      tekrarEyebrow: "Yayın tekrarı",
+      tekrarTitle: "Yayın Tekrarı",
+      tekrarYok: "Yayın tekrarı henüz eklenmedi.",
       agacBtn: "Ağaç",
       oyuncularBtn: "Oyuncular",
       oyuncuSayisi: "oyuncu",
@@ -397,9 +408,9 @@ export const METIN = {
     },
     varsayilanAciklama: "GeoGuessr Türkiye is the first and largest Turkish GeoGuessr community and one of the largest in the world, bringing Türkiye's players together through tournaments, clubs and Turkish guides. Joining is open and free.",
     home: {
-      // Tournament announcement bar at the very top of the page
+      // Tournament announcement bar at the very top of the page — shown only
+      // while a published tournament is still running; title comes from Supabase
       bar: {
-        baslik: "2026 Grand GeoGuessr Tournament",
         izle: "Watch Live",
         agac: "Tournament Bracket",
         sponsor: "Sponsorship Inquiry",
@@ -547,6 +558,8 @@ export const METIN = {
       arsivH2: "Past tournaments",
       tabloBasliklar: ["#", "Tournament", "Date", "Format", "Stream"],
       izle: "Watch",
+      arsivSampiyon: "Champion",
+      arsivSayfa: "Bracket & champion",
       gecmis: [
         { no: "01", ad: "GeoGuessr Türkiye Community Tournament #1", tarih: "Aug 5, 2023", tur: "Online" },
         { no: "02", ad: "GeoGuessr Türkiye Community Tournament #2", tarih: "Sep 2, 2023", tur: "Online", yayin: "https://youtu.be/WpoKnEblq5I?si=3cjngaPkGxpuhA3R" },
@@ -554,6 +567,7 @@ export const METIN = {
         { no: "04", ad: "GeoGuessr Türkiye Community Tournament", tarih: "Jul 21, 2024", tur: "Online", yayin: "https://www.youtube.com/live/LRNQJddJjBM?si=jgK3kq2J8Ea2Uopd" },
         { no: "05", ad: "GeoGuessr Türkiye Best of the Best Tournament", tarih: "Jul 13, 2025", tur: "Online", yayin: "https://www.youtube.com/live/lYD8AA9u0qU?si=T1xmCa8mzRP1j59F" },
         { no: "06", ad: "Başakşehir Living Lab x GeoGuessr Tournament", tarih: "Sep 14, 2025", tur: "In person", yayin: "https://www.youtube.com/live/X2SgpjzHoSw?si=eqzui81kvXC1jtgf" },
+        { no: "07", ad: "GeoGuessr Türkiye Community Tournament", tarih: "Aug 29, 2026", tur: "Online", yayin: "https://www.youtube.com/live/mILQjhsdDDM?si=B5rWN-nolzv1fOpI", turnuva: "agustos-2026", sampiyon: "Lysosome" },
       ],
       ctaEyebrow: "Ready?",
       ctaH2: "Don't miss the next one.",
@@ -568,6 +582,12 @@ export const METIN = {
       yok: "This tournament was not found or is not published yet.",
       geri: "Back to events",
       canliBtn: "Watch Live",
+      tekrarBtn: "Watch Replay",
+      tamamlandiTag: "Completed",
+      aniLead: "The tournament is over. The bracket, the champion and the stream replay live on here as a keepsake.",
+      tekrarEyebrow: "Stream replay",
+      tekrarTitle: "Stream Replay",
+      tekrarYok: "The stream replay hasn't been added yet.",
       agacBtn: "Bracket",
       oyuncularBtn: "Players",
       oyuncuSayisi: "players",

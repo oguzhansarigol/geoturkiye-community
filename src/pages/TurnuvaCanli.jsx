@@ -5,7 +5,7 @@ import Reveal from "../components/Reveal.jsx";
 import Btn from "../components/Btn.jsx";
 import AgacGorunum from "../components/AgacGorunum.jsx";
 import { MacSeridi, OyuncuDetay, TurnuvaGeri, oyuncuDurumlari } from "../components/TurnuvaOyuncular.jsx";
-import { useTurnuvaSayfasi, turnuvaYolu, yayinGomme } from "../turnuvaSayfa.js";
+import { useTurnuvaSayfasi, turnuvaYolu, yayinAdresi, yayinGomme } from "../turnuvaSayfa.js";
 import { guncelTur, TUR_SIRASI } from "../turnuvaAgaci.js";
 import { TURNUVA_YAYIN_URL } from "../config.js";
 import { useLang } from "../i18n.jsx";
@@ -14,6 +14,8 @@ import { useLang } from "../i18n.jsx";
 // /turnuva/:kimlik/canli — canlı izleme sayfası
 // Solda YouTube yayını (ağaçtaki yayin_url; boşsa kanal linki),
 // sağda güncel eşleşmeler, altta ağaç. Oyuncuya tıklanınca detay.
+// Turnuva bittiyse aynı sayfa yayın tekrarını gösterir (yayin_url
+// boşsa arşiv satırındaki tekrar linki gömülür).
 // ============================================================
 
 export default function TurnuvaCanli() {
@@ -50,19 +52,24 @@ export default function TurnuvaCanli() {
     );
   }
 
-  const yayinUrl = agac.yayin_url || TURNUVA_YAYIN_URL;
-  const gomme = yayinGomme(agac.yayin_url);
   const tur = guncelTur(turlar);
   const sampiyon = turlar.f[0].kazanan;
+  const bitti = Boolean(sampiyon);
+  const yayin = yayinAdresi(agac, t.etkinlikler.gecmis);
+  const yayinUrl = yayin || TURNUVA_YAYIN_URL;
+  const gomme = yayinGomme(yayin);
+  const baslik = bitti ? s.tekrarTitle : s.canliTitle;
   const secili = seciliAd ? oyuncuMap[seciliAd] || { ad: seciliAd, profil: null, profilUrl: null } : null;
   return (
-    <Page title={`${turnuva.ad} · ${s.canliTitle}`} description={turnuva.aciklama || s.desc}>
+    <Page title={`${turnuva.ad} · ${baslik}`} description={turnuva.aciklama || s.desc}>
       <section className="page-hero canli-hero">
         <div className="container">
           <Reveal><TurnuvaGeri to={turnuvaYolu(agac)}>{s.sayfayaDon}</TurnuvaGeri></Reveal>
           <Reveal delay={0.04}>
             <p className="eyebrow" style={{ marginTop: 14 }}>
-              <span className="turnuva-bar-nokta canli-nokta" aria-hidden="true" /> {s.canliEyebrow}
+              {bitti ? s.tekrarEyebrow : (
+                <><span className="turnuva-bar-nokta canli-nokta" aria-hidden="true" /> {s.canliEyebrow}</>
+              )}
             </p>
           </Reveal>
           <Reveal delay={0.08}><h1>{turnuva.ad}</h1></Reveal>
@@ -78,7 +85,7 @@ export default function TurnuvaCanli() {
                 <div className="canli-cerceve">
                   <iframe
                     src={gomme}
-                    title={`${turnuva.ad} · ${s.canliTitle}`}
+                    title={`${turnuva.ad} · ${baslik}`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -86,7 +93,7 @@ export default function TurnuvaCanli() {
                 </div>
               ) : (
                 <div className="canli-cerceve canli-cerceve--bos">
-                  <p>{agac.yayin_url ? s.yayinGomulemedi : s.yayinYok}</p>
+                  <p>{yayin ? s.yayinGomulemedi : bitti ? s.tekrarYok : s.yayinYok}</p>
                 </div>
               )}
               <div className="canli-alt">
@@ -110,6 +117,8 @@ export default function TurnuvaCanli() {
                 <p className="t-day">{s.kuraBekleniyor}</p>
               ) : tur ? (
                 <MacSeridi maclar={turlar[tur]} avatarlar={avatarlar} s={s} onOyuncu={ac} dikey />
+              ) : bitti ? (
+                <MacSeridi maclar={turlar.f} avatarlar={avatarlar} s={s} onOyuncu={ac} dikey />
               ) : null}
             </Reveal>
           </div>

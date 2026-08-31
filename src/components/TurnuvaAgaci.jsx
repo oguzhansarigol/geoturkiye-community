@@ -3,13 +3,14 @@ import Reveal from "./Reveal.jsx";
 import AgacGorunum from "./AgacGorunum.jsx";
 import Btn from "./Btn.jsx";
 import { turnuvaYolu } from "../turnuvaSayfa.js";
+import { sampiyonBul } from "../turnuvaAgaci.js";
 import { supabase } from "../supabase.js";
 import { useLang } from "../i18n.jsx";
 
 // ============================================================
-// Etkinlikler sayfası: yayına alınmış turnuva ağaçlarını gösterir.
-// Yayında ağaç yoksa (veya Supabase yapılandırılmamışsa) bölüm
-// hiç görünmez. Ağaç salt okunurdur; kura ve sonuçlar admin
+// Etkinlikler sayfası: yayına alınmış ve devam eden turnuva ağaçlarını
+// gösterir. Yayında ağaç yoksa (veya Supabase yapılandırılmamışsa)
+// bölüm hiç görünmez. Ağaç salt okunurdur; kura ve sonuçlar admin
 // panelinden yönetilir.
 // ============================================================
 
@@ -27,7 +28,9 @@ export default function TurnuvaAgaci() {
         .select("turnuva_id, slug, bolgeler, sonuclar, turnuvalar!inner(ad, format, tarih)")
         .eq("yayinda", true)
         .order("created_at", { ascending: false });
-      if (!iptal) setListe(error ? [] : data || []);
+      // Şampiyonu belli olan (bitmiş) turnuvalar burada değil, arşiv
+      // tablosundan (metinler.jsx → gecmis) kendi anı sayfalarına bağlanır.
+      if (!iptal) setListe(error ? [] : (data || []).filter((a) => !sampiyonBul(a)));
     })();
     return () => { iptal = true; };
   }, []);

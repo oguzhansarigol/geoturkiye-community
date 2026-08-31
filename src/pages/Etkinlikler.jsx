@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Page from "../components/Page.jsx";
 import Reveal from "../components/Reveal.jsx";
 import Btn from "../components/Btn.jsx";
@@ -25,10 +26,11 @@ export default function Etkinlikler() {
       {/* Açık turnuvalar + başvuru formu (Supabase) */}
       <TurnuvaBasvuru />
 
-      {/* Yayındaki turnuva ağaçları (Supabase) */}
+      {/* Yayındaki, devam eden turnuva ağaçları (Supabase) */}
       <TurnuvaAgaci />
 
-      {/* Geçmiş turnuvalar */}
+      {/* Geçmiş turnuvalar — `turnuva` (slug) verilen satırlar turnuvanın
+          anı sayfasına bağlanır: ağaç, şampiyon ve yayın tekrarı orada */}
       <section className="section" style={{ paddingTop: "clamp(28px, 5vh, 48px)" }}>
         <div className="container">
           <Reveal className="section-head">
@@ -43,23 +45,36 @@ export default function Etkinlikler() {
                   <tr>{s.tabloBasliklar.map((b) => <th key={b}>{b}</th>)}</tr>
                 </thead>
                 <tbody>
-                  {s.gecmis.map((g) => (
-                    <tr key={g.no}>
-                      <td className="t-day">{g.no}</td>
-                      <td><div className="t-name">{g.ad}</div></td>
-                      <td className="t-day">{g.tarih}</td>
-                      <td><span className="tag">{g.tur}</span></td>
-                      <td>
-                        {g.yayin ? (
-                          <a className="yayin-link" href={g.yayin} target="_blank" rel="noreferrer">
-                            {s.izle} ↗
-                          </a>
-                        ) : (
-                          <span className="yayin-yok" aria-hidden="true">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                  {s.gecmis.map((g) => {
+                    const sayfa = g.turnuva ? `/turnuva/${g.turnuva}` : null;
+                    return (
+                      <tr key={g.no}>
+                        <td className="t-day">{g.no}</td>
+                        <td>
+                          <div className="t-name">
+                            {sayfa ? <Link to={sayfa}>{g.ad}</Link> : g.ad}
+                          </div>
+                          {(g.sampiyon || sayfa) && (
+                            <div className="t-sub">
+                              {g.sampiyon && <>★ {s.arsivSampiyon}: <b>{g.sampiyon}</b></>}
+                              {sayfa && <Link className="yayin-link" to={sayfa}>{s.arsivSayfa} →</Link>}
+                            </div>
+                          )}
+                        </td>
+                        <td className="t-day">{g.tarih}</td>
+                        <td><span className="tag">{g.tur}</span></td>
+                        <td>
+                          {g.yayin ? (
+                            <a className="yayin-link" href={g.yayin} target="_blank" rel="noreferrer">
+                              {s.izle} ↗
+                            </a>
+                          ) : (
+                            <span className="yayin-yok" aria-hidden="true">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

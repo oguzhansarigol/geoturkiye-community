@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase.js";
 import { useGeoProfiller } from "./geoProfil.js";
-import { maclariHesapla } from "./turnuvaAgaci.js";
-import { TURNUVA_SAYFA_YOLU } from "./config.js";
+import { maclariHesapla, sampiyonBul } from "./turnuvaAgaci.js";
 
 // ============================================================
 // Turnuva sayfası (/turnuva/:kimlik) ve canlı izleme sayfası için
@@ -19,26 +18,41 @@ export function turnuvaYolu(agac, canli = false) {
   return `/turnuva/${agac.slug || agac.turnuva_id}${canli ? "/canli" : ""}`;
 }
 
-// Ana sayfadaki "Turnuva Ağacı" tuşunun adresi: yayındaki ağacı
-// Supabase'den bulur; slug elle yazılmış config yoluyla uyuşmasa da
-// link doğru sayfaya gider. Yüklenene kadar / yayında ağaç yoksa
-// config'teki yol kullanılır.
-export function useYayindakiTurnuvaYolu() {
-  const [yol, setYol] = useState(TURNUVA_SAYFA_YOLU);
+// Ana sayfadaki turnuva barı için: yayında olan ve HENÜZ BİTMEMİŞ
+// (şampiyonu belli olmayan) ağaç — {turnuva_id, slug, turnuvalar: {ad}}.
+// Yoksa / yüklenene kadar null döner, bar da görünmez. Biten turnuvalar
+// arşiv tablosundan (metinler.jsx → etkinlikler.gecmis) anı sayfalarına
+// bağlanır.
+export function useCanliTurnuva() {
+  const [agac, setAgac] = useState(null);
   useEffect(() => {
     if (!supabase) return;
     let iptal = false;
     supabase
       .from("turnuva_agaclari")
-      .select("slug, turnuva_id")
+      .select("turnuva_id, slug, bolgeler, sonuclar, turnuvalar!inner(ad)")
       .eq("yayinda", true)
-      .limit(1)
+      .order("created_at", { ascending: false })
       .then(({ data, error }) => {
-        if (!iptal && !error && data?.[0]) setYol(turnuvaYolu(data[0]));
+        if (iptal || error) return;
+        setAgac((data || []).find((a) => !sampiyonBul(a)) || null);
       });
     return () => { iptal = true; };
   }, []);
-  return yol;
+  return agac;
+}
+
+// Arşiv tablosundaki (metinler.jsx → etkinlikler.gecmis) kayıt: satırın
+// `turnuva` alanı ağacın slug'ı ya da turnuva id'siyle eşleşir.
+export function arsivKaydi(agac, gecmis) {
+  if (!agac) return null;
+  return gecmis.find((g) => g.turnuva && (g.turnuva === agac.slug || g.turnuva === agac.turnuva_id)) || null;
+}
+
+// Yayın adresi: ağaçtaki yayin_url; boşsa arşiv satırındaki yayın
+// (tekrar) linki. İkisi de yoksa null.
+export function yayinAdresi(agac, gecmis) {
+  return agac?.yayin_url || arsivKaydi(agac, gecmis)?.yayin || null;
 }
 
 // Oyuncu adları: önce torbalar (torba sırasıyla 1 → 4), sonra kura

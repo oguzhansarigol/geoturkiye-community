@@ -245,10 +245,11 @@ section[id] { scroll-margin-top: 88px; }
 
 /* ---------- Hero ---------- */
 .hero {
-  /* 72px'lik header payı artık üstteki .turnuva-bar tarafından karşılanıyor */
-  padding-top: clamp(48px, 9vh, 96px);
+  /* Sabit header'ın 72px'lik payı; turnuva barı varken bu payı bar karşılar */
+  padding-top: calc(72px + clamp(48px, 9vh, 96px));
   position: relative;
 }
+.turnuva-bar + .hero { padding-top: clamp(48px, 9vh, 96px); }
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
@@ -785,6 +786,11 @@ html[data-theme="dark"] .cta-note { color: var(--dark-soft); }
 }
 .yayin-link:hover { text-decoration: underline; }
 .yayin-yok { color: var(--ink-2); opacity: .5; }
+/* Anı sayfası olan satır: ad tıklanır, altında şampiyon + ağaç linki */
+.fixture .t-name a { color: inherit; text-decoration: none; }
+.fixture .t-name a:hover { color: var(--red); }
+.fixture .t-sub b { color: var(--ink); font-weight: 600; }
+.fixture .t-sub .yayin-link { font-size: 12px; margin-left: 10px; }
 
 /* ---------- Değerler / roller ---------- */
 .value-grid {
@@ -1639,7 +1645,8 @@ html[data-theme="dark"] .kura-mac.cekildi { background: var(--paper-2); }
    ============================================================ */
 .turnuva-bar {
   /* Sabit header'ın (72px) hemen altına oturur; hero'nun üst boşluğu
-     bu bar varken 72px'lik payı içermez (aşağıdaki .hero kuralı) */
+     bu bar varken 72px'lik payı içermez (.turnuva-bar + .hero kuralı).
+     Bar yalnızca devam eden yayındaki turnuva varken çizilir (Home.jsx). */
   margin-top: 72px;
   position: relative; overflow: hidden;
   /* Açık turuncu uç, beyaz metni soluklaştırmasın diye ekranın dışına
@@ -2031,6 +2038,24 @@ html[data-theme="dark"] .kura-mac.cekildi { background: var(--paper-2); }
 .turnuva-geri:hover { color: var(--red); }
 .turnuva-sampiyon-satir { display: flex; align-items: center; gap: 10px; font-size: 15.5px; }
 .canli-nokta { background: var(--red); box-shadow: 0 0 8px 1px color-mix(in srgb, var(--red) 70%, transparent); }
+
+/* ---- Tamamlanmış turnuva (anı sayfası): hero'daki şampiyon kartı ---- */
+.sampiyon-kart {
+  display: inline-flex; align-items: center; gap: 18px;
+  margin-top: 26px; padding: 14px 26px 14px 14px;
+  border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line));
+  border-radius: var(--radius); background: var(--paper);
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.sampiyon-kart:hover { border-color: var(--red); transform: translateY(-2px); }
+.sampiyon-kart .eyebrow { display: flex; }
+.sampiyon-kart-ad {
+  display: block; font-size: clamp(22px, 2.8vw, 30px); font-weight: 700;
+  line-height: 1.1; margin-top: 6px;
+}
+.sampiyon-kart-not { display: block; margin-top: 6px; color: var(--ink-2); font-size: 13.5px; }
+html[data-theme="dark"] .sampiyon-kart { background: var(--paper-2); }
 
 /* ---- Avatar ---- */
 .oyuncu-avatar {
