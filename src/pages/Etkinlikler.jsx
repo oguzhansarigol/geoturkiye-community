@@ -80,7 +80,7 @@ export default function Etkinlikler() {
           </Reveal>
           <Reveal>
             <a className="liquipedia-btn" href={LIQUIPEDIA_URL} target="_blank" rel="noreferrer">
-              <img src="https://liquipedia.net/commons/extensions/TeamLiquidIntegration/resources/pagelogo/liquipedia_icon_menu.png" alt="Liquipedia" loading="lazy" />
+              <img src="/Liquipedia_Logo_2017_icon.svg" alt="Liquipedia" loading="lazy" />
               {s.liquipediaBtn} ↗
             </a>
           </Reveal>
