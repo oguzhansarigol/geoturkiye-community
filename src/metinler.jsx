@@ -195,6 +195,7 @@ export const METIN = {
       izle: "İzle",
       arsivSampiyon: "Şampiyon",
       arsivSayfa: "Ağaç ve şampiyon",
+      liquipediaBtn: "Liquipedia'da incele",
       // turnuva: Supabase'deki ağacın slug'ı — verilirse satır turnuvanın anı
       // sayfasına (/turnuva/slug: ağaç, şampiyon, yayın tekrarı) bağlanır.
       gecmis: [
@@ -560,6 +561,7 @@ export const METIN = {
       izle: "Watch",
       arsivSampiyon: "Champion",
       arsivSayfa: "Bracket & champion",
+      liquipediaBtn: "View on Liquipedia",
       gecmis: [
         { no: "01", ad: "GeoGuessr Türkiye Community Tournament #1", tarih: "Aug 5, 2023", tur: "Online" },
         { no: "02", ad: "GeoGuessr Türkiye Community Tournament #2", tarih: "Sep 2, 2023", tur: "Online", yayin: "https://youtu.be/WpoKnEblq5I?si=3cjngaPkGxpuhA3R" },

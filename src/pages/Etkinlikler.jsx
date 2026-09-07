@@ -5,7 +5,7 @@ import Btn from "../components/Btn.jsx";
 import CtaBand from "../components/CtaBand.jsx";
 import TurnuvaBasvuru from "../components/TurnuvaBasvuru.jsx";
 import TurnuvaAgaci from "../components/TurnuvaAgaci.jsx";
-import { DISCORD_URL, GUNLUK_CHALLENGE_URL } from "../config.js";
+import { DISCORD_URL, GUNLUK_CHALLENGE_URL, LIQUIPEDIA_URL } from "../config.js";
 import { useLang } from "../i18n.jsx";
 
 export default function Etkinlikler() {
@@ -45,7 +45,7 @@ export default function Etkinlikler() {
                   <tr>{s.tabloBasliklar.map((b) => <th key={b}>{b}</th>)}</tr>
                 </thead>
                 <tbody>
-                  {s.gecmis.map((g) => {
+                  {[...s.gecmis].reverse().map((g) => {
                     const sayfa = g.turnuva ? `/turnuva/${g.turnuva}` : null;
                     return (
                       <tr key={g.no}>
@@ -54,10 +54,9 @@ export default function Etkinlikler() {
                           <div className="t-name">
                             {sayfa ? <Link to={sayfa}>{g.ad}</Link> : g.ad}
                           </div>
-                          {(g.sampiyon || sayfa) && (
+                          {sayfa && (
                             <div className="t-sub">
-                              {g.sampiyon && <>★ {s.arsivSampiyon}: <b>{g.sampiyon}</b></>}
-                              {sayfa && <Link className="yayin-link" to={sayfa}>{s.arsivSayfa} →</Link>}
+                              <Link className="yayin-link" to={sayfa}>{s.arsivSayfa} →</Link>
                             </div>
                           )}
                         </td>
@@ -78,6 +77,12 @@ export default function Etkinlikler() {
                 </tbody>
               </table>
             </div>
+          </Reveal>
+          <Reveal>
+            <a className="liquipedia-btn" href={LIQUIPEDIA_URL} target="_blank" rel="noreferrer">
+              <img src="https://liquipedia.net/commons/extensions/TeamLiquidIntegration/resources/pagelogo/liquipedia_icon_menu.png" alt="Liquipedia" loading="lazy" />
+              {s.liquipediaBtn} ↗
+            </a>
           </Reveal>
         </div>
       </section>

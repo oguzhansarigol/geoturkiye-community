@@ -14,6 +14,10 @@ export const GUNLUK_CHALLENGE_URL =
 // Turnuva yayınlarının yapıldığı YouTube kanalı
 export const TURNUVA_YAYIN_URL = "https://www.youtube.com/@oguzhansarigol";
 
+// Liquipedia turnuva sayfasi
+export const LIQUIPEDIA_URL =
+  "https://liquipedia.net/geoguessr/User:Oguzhansarigol/GeoGuessr_Turkiye_Community_Tournament";
+
 
 // Davetli turnuva davet sayfası — sadece bu linki bilenler görür.
 // Slug'ı değiştirirseniz eski link geçersiz olur.
