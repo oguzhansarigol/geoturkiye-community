@@ -2275,3 +2275,8 @@ html[data-theme="dark"] .oyuncu-rozet,
 html[data-theme="dark"] .canli-yan,
 html[data-theme="dark"] .oyuncu-detay { background: var(--paper-2); }
 html[data-theme="dark"] .oyuncu-avatar, html[data-theme="dark"] .agac-avatar { background: var(--paper); }
+
+/* ---------- Koyu mod harita karosu ----------
+   OSM karolarını CARTO Dark Matter benzeri koyu görünüme çevirir:
+   griye indirger, tersler (kara→siyah, yazı→beyaz), hafif karartır. */
+.karo-koyu { filter: grayscale(1) invert(1) brightness(0.9) contrast(1.05); }

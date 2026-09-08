@@ -5,7 +5,7 @@ import { rastgeleNokta } from "../data/turkiye-sinir.js";
 import { useTheme } from "../theme.jsx";
 
 // ============================================================
-// Canlı harita: Esri World Topo (açık) / CARTO Dark Matter (koyu).
+// Canlı harita: Esri World Topo (açık) / OSM + karanlık CSS filtresi (koyu; CARTO Dark Matter görünümü).
 // Şehir pinleri, Türkiye sınırları içinde yanıp sönen "canlı tahmin"
 // noktaları ve tıklayınca beliren "5K" (GeoGuessr'da tam puan) animasyonu.
 // ============================================================
@@ -38,17 +38,26 @@ const ACIK_ALTLIK = {
 };
 
 const KOYU_ALTLIK = {
-  url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  // OSM karoları CSS filtresiyle karartılır (global.css: .karo-koyu) —
+  // CARTO Dark Matter görünümü, API key gerekmeden. İl/ilçe sınırları OSM'de var.
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   opts: {
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
-    subdomains: "abcd",
+    className: "karo-koyu",
   },
 };
 
 function altlikSec(tema) {
   return tema === "dark" ? KOYU_ALTLIK : ACIK_ALTLIK;
+}
+
+// Altlığı (ve varsa etiket katmanını) haritaya ekler; katman listesini döndürür.
+function altlikKur(map, secim) {
+  const katmanlar = [L.tileLayer(secim.url, secim.opts)];
+  if (secim.etiketUrl) katmanlar.push(L.tileLayer(secim.etiketUrl, { ...secim.opts, attribution: "" }));
+  katmanlar.forEach((k) => k.addTo(map));
+  return katmanlar;
 }
 
 export default function LiveMap() {
@@ -76,8 +85,7 @@ export default function LiveMap() {
       { padding: [16, 16] }
     );
 
-    const baslangic = altlikSec(document.documentElement.dataset.theme || "light");
-    tileRef.current = L.tileLayer(baslangic.url, baslangic.opts).addTo(map);
+    tileRef.current = altlikKur(map, altlikSec(document.documentElement.dataset.theme || "light"));
     mapRef.current = map;
 
     SEHIRLER.forEach((s) => {
@@ -147,9 +155,8 @@ export default function LiveMap() {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const secim = altlikSec(theme);
-    if (tileRef.current) map.removeLayer(tileRef.current);
-    tileRef.current = L.tileLayer(secim.url, secim.opts).addTo(map);
+    if (tileRef.current) tileRef.current.forEach((k) => map.removeLayer(k));
+    tileRef.current = altlikKur(map, altlikSec(theme));
   }, [theme]);
 
   return <div className="livemap" ref={ref} aria-label="Türkiye haritası" />;
