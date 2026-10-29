@@ -2280,3 +2280,42 @@ html[data-theme="dark"] .oyuncu-avatar, html[data-theme="dark"] .agac-avatar { b
    OSM karolarını CARTO Dark Matter benzeri koyu görünüme çevirir:
    griye indirger, tersler (kara→siyah, yazı→beyaz), hafif karartır. */
 .karo-koyu { filter: grayscale(1) invert(1) brightness(0.9) contrast(1.05); }
+
+/* ---------- Boşluğa tıklayınca düşen çöp adamlar ----------
+   (DusenCopAdamlar.jsx) Konum JS'ten sarmalayıcı transform'uyla verilir;
+   svg ölçeği, iniş ezilmesi ve yürüyüş salınımı buradadır. */
+.dusen-katman {
+  /* Yüksekliği JS sayfa boyuna eşitler; clip sayesinde figürler sayfayı uzatamaz */
+  position: absolute; top: 0; left: 0; width: 100%; height: 0;
+  overflow: clip; z-index: 90; pointer-events: none;
+}
+.dusen {
+  position: absolute; top: 0; left: 0;
+  width: 9.2px; height: 12px;
+  color: var(--red);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.dusen svg {
+  display: block;
+  transform-origin: 50% 100%;
+  transform: scale(var(--boy));
+  transition: transform .16s ease-out;
+}
+.dusen .ca-kol, .dusen .ca-bacak { transform-box: view-box; transition: transform .22s ease-out; }
+.dusen .ca-kol { transform-origin: 5px 4.7px; }
+.dusen .ca-bacak { transform-origin: 5px 8px; }
+/* Süzülürken: kollar yukarıda, bacaklar hafif açık */
+.dusen.dus .ca-kol.on     { transform: rotate(150deg); }
+.dusen.dus .ca-kol.arka   { transform: rotate(-150deg); }
+.dusen.dus .ca-bacak.on   { transform: rotate(-14deg); }
+.dusen.dus .ca-bacak.arka { transform: rotate(14deg); }
+/* İniş: kısa bir ezilme */
+.dusen.inis svg { transform: scale(var(--boy)) scale(1.18, .78); }
+/* Yürüyüş: banddaki yürüyenlerle aynı adım ve salınım */
+.dusen.yuru svg { animation: yuru-zipla var(--adim) ease-in-out infinite alternate; transition: none; }
+.dusen.yuru .ca-kol, .dusen.yuru .ca-bacak { transition: none; }
+.dusen.yuru .ca-bacak.on   { animation: yuru-bacak var(--adim) ease-in-out infinite alternate; }
+.dusen.yuru .ca-bacak.arka { animation: yuru-bacak var(--adim) ease-in-out infinite alternate-reverse; }
+.dusen.yuru .ca-kol.on     { animation: yuru-kol var(--adim) ease-in-out infinite alternate-reverse; }
+.dusen.yuru .ca-kol.arka   { animation: yuru-kol var(--adim) ease-in-out infinite alternate; }

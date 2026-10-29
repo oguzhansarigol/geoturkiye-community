@@ -5,6 +5,7 @@ import { useLang } from "./i18n.jsx";
 import { sesleriBaslat } from "./ses.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
+import DusenCopAdamlar from "./components/DusenCopAdamlar.jsx";
 import Home from "./pages/Home.jsx";
 import Hakkimizda from "./pages/Hakkimizda.jsx";
 import Etkinlikler from "./pages/Etkinlikler.jsx";
@@ -58,6 +59,8 @@ export default function App() {
         </Routes>
       </AnimatePresence>
       {!davetSayfasi && <Footer />}
+      {/* Boşluğa tıklayınca düşüp çizgide yürüyen çöp adamlar (ziyaret başına 10 hak) */}
+      <DusenCopAdamlar />
     </>
   );
 }
